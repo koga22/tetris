@@ -741,16 +741,14 @@ let touchStartTime = 0;
 let isSwiping = false;
 
 canvas.addEventListener('touchstart', (e) => {
-  e.preventDefault();
   const touch = e.touches[0];
   touchStartX = touch.clientX;
   touchStartY = touch.clientY;
   touchStartTime = Date.now();
   isSwiping = false;
-});
+}, { passive: true });
 
 canvas.addEventListener('touchmove', (e) => {
-  e.preventDefault();
   if (gameOver) return;
 
   const touch = e.touches[0];
@@ -760,6 +758,7 @@ canvas.addEventListener('touchmove', (e) => {
 
   // 左右スワイプ
   if (Math.abs(deltaX) > threshold && Math.abs(deltaX) > Math.abs(deltaY)) {
+    e.preventDefault();
     if (deltaX > 0) {
       moveRight();
     } else {
@@ -771,14 +770,14 @@ canvas.addEventListener('touchmove', (e) => {
 
   // 下スワイプ
   if (deltaY > threshold && Math.abs(deltaY) > Math.abs(deltaX)) {
+    e.preventDefault();
     moveDown();
     touchStartY = touch.clientY;
     isSwiping = true;
   }
-});
+}, { passive: false });
 
 canvas.addEventListener('touchend', (e) => {
-  e.preventDefault();
   const touchDuration = Date.now() - touchStartTime;
 
   // 短いタップで回転
@@ -787,7 +786,7 @@ canvas.addEventListener('touchend', (e) => {
   }
 
   pieceSpawnedWhileDownHeld = false;
-});
+}, { passive: true });
 
 // ゲームオーバー時のリスタート（モバイル）
 canvas.addEventListener('dblclick', () => {
