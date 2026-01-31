@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>テトリス</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #1a1a2e;
+      font-family: sans-serif;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .game-container {
+      display: flex;
+      gap: 20px;
+    }
+    canvas {
+      border: 2px solid #4a4a6a;
+    }
+    .info {
+      color: #fff;
+    }
+    .info h2 {
+      margin: 0 0 10px 0;
+      color: #8be9fd;
+    }
+    .info p {
+      margin: 5px 0;
+    }
+    #next-canvas {
+      margin-top: 10px;
+    }
+    .controls {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* モバイル用コントロール */
+    .mobile-controls {
+      display: none;
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .control-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .control-btn {
+      width: 70px;
+      height: 70px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #2a2a4e, #1a1a2e);
+      box-shadow: 4px 4px 10px #0a0a15, -2px -2px 8px #3a3a5e;
+      color: #8be9fd;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: all 0.1s;
+    }
+    .control-btn:active {
+      background: linear-gradient(145deg, #1a1a2e, #2a2a4e);
+      box-shadow: inset 2px 2px 5px #0a0a15, inset -1px -1px 3px #3a3a5e;
+      transform: scale(0.95);
+    }
+    .control-btn.wide {
+      width: 150px;
+    }
+    .btn-drop {
+      background: linear-gradient(145deg, #4a2a2e, #2a1a1e);
+      color: #ff6b6b;
+    }
+    .btn-rotate {
+      background: linear-gradient(145deg, #2a4a2e, #1a2a1e);
+      color: #6bff6b;
+    }
+
+    /* スマホ縦画面用レイアウト */
+    @media (max-width: 600px) {
+      .game-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      #game-canvas {
+        width: 250px;
+        height: 500px;
+      }
+      .info {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        text-align: center;
+      }
+      .info h2 {
+        width: 100%;
+        font-size: 18px;
+      }
+      .info p {
+        margin: 0;
+        font-size: 14px;
+      }
+      .info h3, #next-canvas, .controls {
+        display: none;
+      }
+      .mobile-controls {
+        display: block;
+      }
+      .mobile-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mobile-info #next-canvas-mobile {
+        width: 60px;
+        height: 60px;
+        border: 1px solid #4a4a6a;
+      }
+    }
+
+    /* スワイプヒント */
+    .swipe-hint {
+      display: none;
+      color: #666;
+      font-size: 11px;
+      text-align: center;
+      margin-top: 5px;
+    }
+    @media (max-width: 600px) {
+      .swipe-hint {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <canvas id="game-canvas" width="300" height="600"></canvas>
+    <div class="info">
+      <h2>テトリス</h2>
+      <p>スコア: <span id="score">0</span></p>
+      <p>ライン: <span id="lines">0</span></p>
+      <p>レベル: <span id="level">1</span></p>
+      <div class="mobile-info">
+        <canvas id="next-canvas-mobile" width="60" height="60"></canvas>
+      </div>
+      <h3 style="color: #8be9fd; margin-top: 20px;">次のブロック</h3>
+      <canvas id="next-canvas" width="120" height="120"></canvas>
+      <div class="controls">
+        <p>← → : 移動</p>
+        <p>↑ : 回転</p>
+        <p>↓ : 落下加速</p>
+        <p>スペース : 一気に落下</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- モバイル用コントロール -->
+  <div class="mobile-controls">
+    <div class="control-row">
+      <button class="control-btn btn-rotate" id="btn-rotate">↻</button>
+      <button class="control-btn btn-drop wide" id="btn-hard-drop">⤓ DROP</button>
+    </div>
+    <div class="control-row">
+      <button class="control-btn" id="btn-left">←</button>
+      <button class="control-btn" id="btn-down">↓</button>
+      <button class="control-btn" id="btn-right">→</button>
+    </div>
+    <p class="swipe-hint">画面スワイプでも操作可能：左右=移動 / 下=落下 / タップ=回転</p>
+  </div>
+
+  <script src="tetris.js"></script>
+</body>
+</html>
